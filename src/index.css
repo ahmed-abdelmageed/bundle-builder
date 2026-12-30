@@ -1,0 +1,907 @@
+/* Gilroy, the design's typeface, is commercial. A licensed local copy is used
+   when present; Urbanist, scaled to Gilroy's widths, stands in otherwise. */
+@font-face {
+  font-family: 'Urbanist Fit';
+  src: url('@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: 'Urbanist Fit';
+  src: url('@fontsource-variable/urbanist/files/urbanist-latin-wght-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 102%;
+}
+
+:root {
+  --purple: #4e2fd2;
+  --purple-border: rgb(78 47 210 / 70%);
+  --green: #0aa288;
+  --red: #d8392b;
+  --surface: #edf4ff;
+  --ink: #0b0d10;
+  --ink-soft: #1f1f1f;
+  --ink-muted: rgb(31 31 31 / 75%);
+  /* The design's 0.5px strokes, drawn as 1px at half strength so every screen matches. */
+  --hairline: rgb(31 31 31 / 50%);
+  --label: #484848;
+  --gray-200: #f0f4f7;
+  --gray-300: #e6ebf0;
+  --gray-400: #ced6de;
+  --gray-500: #a8b2bd;
+  --gray-600: #6f7882;
+  --gray-700: #525963;
+  --gray-text: #575757;
+
+  font-family: Gilroy, 'Urbanist Fit', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+img {
+  display: block;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Layout ------------------------------------------------------------------ */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 768px) 399px;
+  gap: 29px;
+  justify-content: center;
+  align-items: start;
+  padding: 49.4px 24px;
+}
+
+.page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.builder {
+  display: grid;
+  gap: 13px;
+}
+
+.eyebrow {
+  padding: 0 15px;
+  color: var(--label);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+/* Accordion --------------------------------------------------------------- */
+
+.step {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.step:not([data-open]) .eyebrow {
+  font-size: 10px;
+}
+
+.step__content {
+  min-width: 0;
+  padding: 19px 15px; /* 20px in the design, which counts the hairline inside it */
+  border: solid var(--hairline);
+  border-width: 1px 0;
+}
+
+.step[data-open] {
+  padding-top: 15px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.step[data-open] .step__content {
+  padding-bottom: 20px;
+  border-bottom-width: 0;
+}
+
+.step__heading {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.step__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+
+/* The whole header band is the hit area, not just the line of text. */
+.step__toggle::before {
+  position: absolute;
+  inset: -19px -15px;
+  content: '';
+}
+
+.step[data-open] .step__toggle::before {
+  bottom: -7px;
+}
+
+.step__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+}
+
+.step__title {
+  flex: 1;
+}
+
+.step__count {
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.step:not([data-open]) .step__count {
+  display: none;
+}
+
+.caret {
+  flex: none;
+  margin-left: 4px;
+  color: var(--purple);
+}
+
+.step:not([data-open]) .caret {
+  transform: rotate(180deg);
+}
+
+.step__panel {
+  display: grid;
+  gap: 15px;
+  justify-items: center;
+  padding-top: 15px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  width: 100%;
+}
+
+.next-button {
+  min-width: 242px;
+  padding: 6.5px 23px;
+  border: 1px solid var(--purple);
+  border-radius: 7px;
+  color: var(--purple);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.next-button:hover {
+  background: var(--purple);
+  color: #fff;
+}
+
+/* Product card ------------------------------------------------------------ */
+
+.card {
+  display: flex;
+  flex: 0 1 calc(50% - 7.5px);
+  gap: 13px;
+  align-items: center;
+  min-width: 0;
+  min-height: 159px;
+  padding: 11px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Drawn inside the box, so selecting a card never shifts its contents. */
+.card[data-selected] {
+  box-shadow: inset 0 0 0 2px var(--purple-border);
+}
+
+.card__media {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  width: 101px;
+}
+
+.card__media:has(.badge) {
+  margin-right: 6px;
+}
+
+.card__media img {
+  width: 101px;
+  height: 101px;
+  object-fit: contain;
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.card__body {
+  flex: 1;
+  min-width: 0;
+  max-width: 205px;
+}
+
+/* Three chips need the full width of the card. */
+.card__body:has(.chip:nth-of-type(3)) {
+  max-width: none;
+}
+
+.card__title {
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.6px;
+}
+
+.card__description {
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+}
+
+.card__description a {
+  color: #00e;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid rgb(204 204 204 / 60%);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+.chip img {
+  object-fit: contain;
+}
+
+.chip:hover {
+  border-color: var(--gray-600);
+}
+
+.chips[data-highlight] .chip:has(:checked) {
+  border-color: rgb(10 162 136 / 60%);
+  background: rgb(29 240 187 / 4%);
+}
+
+.chip:has(:focus-visible) {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
+}
+
+.card__footer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.card__price {
+  display: grid;
+  gap: 3px;
+  align-self: center;
+  color: var(--gray-text);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.6px;
+  text-align: right;
+}
+
+.card__price s {
+  color: var(--red);
+}
+
+/* Quantity stepper -------------------------------------------------------- */
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.stepper--card {
+  gap: 10px;
+  justify-content: center;
+  width: 80px;
+}
+
+.stepper--review {
+  justify-content: space-between;
+  width: 72px;
+}
+
+.stepper__value {
+  min-width: 8px;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+}
+
+.stepper--card .stepper__value {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.stepper--review .stepper__value {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.stepper__button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+/* Bigger touch target than the 20px the design draws. */
+.stepper__button::after {
+  position: absolute;
+  inset: -10px -8px;
+  content: '';
+}
+
+.stepper--card .stepper__button {
+  background: var(--gray-200);
+  color: var(--gray-700);
+}
+
+.stepper--review .stepper__button {
+  background: #fff;
+  color: var(--gray-text);
+}
+
+/* As drawn: the card's minus is already muted at 1. It still removes the last unit. */
+.stepper--card[data-low] .stepper__button--minus,
+.stepper--card .stepper__button:disabled {
+  border: 2px solid var(--gray-300);
+  background: #fff;
+  color: var(--gray-400);
+}
+
+.stepper[data-locked] .stepper__button {
+  border: 1px solid var(--gray-400);
+  background: #f1f1f2;
+  color: var(--gray-text);
+}
+
+.stepper .stepper__button:hover:not(:disabled) {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #fff;
+}
+
+/* Review panel ------------------------------------------------------------ */
+
+.review {
+  display: grid;
+  gap: 5px;
+  padding-top: 15px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.review__inner {
+  display: grid;
+  gap: 10px;
+  padding: 20px 29px 31px 20px;
+}
+
+.review__main {
+  display: grid;
+  gap: 10px;
+}
+
+.review__header h2 {
+  color: var(--ink-soft);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.6px;
+}
+
+.review__header p {
+  margin-top: 5px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.6px;
+}
+
+.review__group {
+  padding-top: 14px;
+  border-top: 1px solid var(--gray-400);
+}
+
+.review__group h3 {
+  margin-bottom: 8px;
+  color: var(--gray-500);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.review__group ul {
+  display: grid;
+  gap: 8px;
+}
+
+.review__group[data-group='cameras'] ul {
+  gap: 12px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: 0.005em;
+}
+
+.line__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  margin-right: 12px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.line__image {
+  width: 41px;
+  height: 41px;
+  object-fit: contain;
+}
+
+.line__image--motion-sensor,
+.line__image--sense-hub {
+  padding: 4px;
+}
+
+.line__name {
+  flex: 1;
+  min-width: 0;
+  margin-right: 12px;
+}
+
+.line__variant {
+  color: var(--gray-600);
+}
+
+.line__price {
+  display: grid;
+  flex: none;
+  min-width: 39px;
+  margin-left: 16px;
+  text-align: right;
+}
+
+.line__price s {
+  color: var(--gray-600);
+}
+
+.line__price .price__active {
+  color: var(--purple);
+  font-weight: 600;
+}
+
+/* The design tops these prices with the thumbnail instead of centring them. */
+.review__group[data-group='cameras'] .line__price {
+  align-self: flex-start;
+}
+
+.line--plan {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.plan-name {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.002em;
+}
+
+.plan-name em {
+  color: var(--purple);
+  font-style: normal;
+}
+
+.review__summary {
+  display: grid;
+  gap: 8px;
+}
+
+.review__totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guarantee {
+  width: 78px;
+  height: 78px;
+}
+
+.returns {
+  display: none;
+}
+
+.total {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.financing {
+  padding: 1.5px 8px;
+  border-radius: 3px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 12px;
+  line-height: 15px;
+  letter-spacing: -0.05em;
+}
+
+.total__row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 32px;
+}
+
+.total__row s {
+  color: var(--gray-600);
+  font-size: 18px;
+}
+
+.total__row strong {
+  color: var(--purple);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.review__actions {
+  display: grid;
+  gap: 4px;
+  margin-top: -4px;
+  padding-top: 10px;
+}
+
+.savings {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.056px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.checkout {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 4px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  transition: background-color 0.15s;
+}
+
+.checkout:hover {
+  background: #3f24b3;
+}
+
+.save {
+  position: relative;
+  color: var(--label);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 17px;
+  text-align: center;
+}
+
+.save button {
+  text-decoration: underline;
+}
+
+.dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(11 13 16 / 50%);
+}
+
+.dialog h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dialog p {
+  margin: 8px 0 20px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* Tablet: one column, with the review split in two (Frame 1736) ------------- */
+
+@media (max-width: 1243px) {
+  .layout {
+    grid-template-columns: minmax(0, 768px);
+    padding: 32px 24px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1243px) {
+  .review .eyebrow {
+    display: none;
+  }
+
+  .review__inner {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    padding: 20px 28px 31px;
+  }
+
+  .review__totals {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .savings {
+    line-height: 1.3;
+  }
+
+  .returns {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .returns h3 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+/* Phone ------------------------------------------------------------------- */
+
+@media (max-width: 699px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 31px 0 0;
+  }
+
+  .page-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: 20px;
+    color: var(--ink-soft);
+    clip-path: none;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .builder {
+    gap: 5px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .step[data-open],
+  .review {
+    border-radius: 0;
+  }
+
+  .step__heading {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .step__icon,
+  .step__icon img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .step:not([data-open]) .step__count {
+    display: inline;
+  }
+
+  .card {
+    flex-basis: 420px;
+  }
+
+  .card__body {
+    max-width: none;
+  }
+
+  .review__inner {
+    padding: 20px 20px 31px;
+  }
+
+  .review__header p,
+  .line:not(.line--plan) .line__name {
+    font-size: 12px;
+  }
+
+  .review__header p {
+    line-height: 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .card__media,
+  .card__media img {
+    width: 76px;
+  }
+
+  .card__media:has(.badge) {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
