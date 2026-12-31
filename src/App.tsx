@@ -1,14 +1,11 @@
 import { useReducer, useState } from 'react'
 import { BuilderStep } from './components/BuilderStep'
 import { ReviewPanel } from './components/ReviewPanel'
-import bundle from './data/bundle.json'
 import { reducer } from './lib/bundle'
 import { loadSystem } from './lib/storage'
 import type { Catalog } from './types'
 
-const catalog = bundle as Catalog
-
-export default function App() {
+export default function App({ catalog }: { catalog: Catalog }) {
   const [state, dispatch] = useReducer(
     reducer,
     catalog,

@@ -2,22 +2,38 @@
 
 A four-step security system builder with a live review panel, built from the
 [Figma design](https://www.figma.com/design/JYf61etQVqeseX7oY5alGz/Frontend-Test-Figma?node-id=68-8088)
-in React, TypeScript and Vite. There is no backend: the catalog is a local JSON file.
+in React, TypeScript and Vite. A small Laravel API serves the catalog.
 
 ## Run it
 
-Needs Node 22.12 or newer.
+Needs Node 22.12 or newer. The API also needs PHP 8.3 or newer and Composer.
+
+**Frontend and API together**
 
 ```sh
 npm install
-npm run dev      # http://localhost:5173
+composer install --working-dir=backend
+npm run dev:full   # app on http://localhost:5173, API on http://localhost:8001
 ```
 
+**Frontend only, without PHP**
+
 ```sh
-npm test         # unit and interaction tests
+npm install
+npm run dev
+```
+
+The app then uses its own copy of the same JSON. Vite logs a proxy error for `/api/bundle`, which is
+expected. The API needs no database and no `.env` file.
+
+**Checks**
+
+```sh
+npm test         # frontend unit and interaction tests
 npm run lint
 npm run build    # type-check and production build in dist/
 npm run preview  # serve the build
+composer test --working-dir=backend
 ```
 
 ## How it fits together
@@ -26,8 +42,10 @@ npm run preview  # serve the build
 | --- | --- |
 | `src/data/bundle.json` | Steps, products, prices (in cents), shipping, financing and the starting selections |
 | `src/lib/bundle.ts` | State reducer, pricing and everything derived from the selections |
+| `src/lib/api.ts` | Loads the catalog from the API, or from the local copy |
 | `src/lib/storage.ts` | Saving and restoring in `localStorage` |
 | `src/components/` | Accordion step, product card, color chips, stepper, review panel |
+| `backend/` | Laravel API with one endpoint, `GET /api/bundle` |
 
 The state is one map of quantities keyed by `product:variant`, plus the chosen colors and the open
 step. Cards, review lines, counters and totals are all calculated from that map, so they cannot
@@ -39,6 +57,11 @@ removed product falls back safely.
 
 ## Decisions
 
+- **One catalog file.** Laravel serves `src/data/bundle.json`, the same file the frontend falls back to,
+  so the two cannot disagree. Edit it and reload to see the change. `BUNDLE_PATH` points the API at
+  another file, and `API_URL` points Vite at another API.
+- **A thin API.** It only reads the catalog, so I removed the parts of Laravel it does not use, such as
+  the database, views and mail. Saving stays in `localStorage`, as the brief suggests.
 - **Cam Pan v3 price.** The design shows $34.98 on the card but $47.98 for two in the review, and
   $187.89 only adds up with the second figure. I modelled it as volume pricing: from two units, in
   any mix of colors, each costs $23.99 (was $28.99). It lives in `volumePricing` in the JSON, so it

@@ -2,7 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
+import bundle from './data/bundle.json'
 import { STORAGE_KEY } from './lib/storage'
+import type { Catalog } from './types'
+
+const catalog = bundle as Catalog
 
 const card = (name: string) => within(screen.getByRole('article', { name }))
 const review = () => within(screen.getByRole('complementary'))
@@ -18,7 +22,7 @@ beforeEach(() => {
 
 describe('initial state', () => {
   it('loads with the totals and lines shown in the design', () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(total()).toBe('Was $238.81$187.89')
     expect(screen.getByText(/saving \$50\.92/)).toBeInTheDocument()
     expect(screen.getByText('as low as $19.19/mo')).toBeInTheDocument()
@@ -28,7 +32,7 @@ describe('initial state', () => {
   })
 
   it('locks the required hub', () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(review().getByRole('button', { name: 'Remove one Wyze Sense Hub' })).toBeDisabled()
     expect(review().getByRole('button', { name: 'Add one Wyze Sense Hub' })).toBeDisabled()
   })
@@ -36,7 +40,7 @@ describe('initial state', () => {
 
 describe('variants', () => {
   it('tracks each colour separately and keeps every colour in the review', async () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     const v4 = card('Wyze Cam v4')
     await user.click(v4.getByRole('button', { name: 'Add one Wyze Cam v4, White' }))
     await user.click(v4.getByRole('radio', { name: 'Black' }))
@@ -53,14 +57,14 @@ describe('variants', () => {
   })
 
   it('shows no selector for a product without colours', () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(card('Wyze Duo Cam Doorbell').queryByRole('radio')).toBeNull()
   })
 })
 
 describe('quantities', () => {
   it('keeps card, review, counter and total in sync both ways', async () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     const doorbell = card('Wyze Duo Cam Doorbell')
     expect(doorbell.getByRole('button', { name: /Remove one/ })).toBeDisabled()
 
@@ -75,7 +79,7 @@ describe('quantities', () => {
   })
 
   it('removes the last unit from the card', async () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     const v4 = card('Wyze Cam v4')
     await user.click(v4.getByRole('button', { name: 'Remove one Wyze Cam v4, White' }))
     expect(qty(v4, 'Wyze Cam v4, White')).toBe('0')
@@ -85,7 +89,7 @@ describe('quantities', () => {
 
 describe('accordion', () => {
   it('opens step 1 on load, advances with Next and collapses on click', async () => {
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(step(/Choose your cameras/)).toHaveAttribute('aria-expanded', 'true')
     await user.click(screen.getByRole('button', { name: 'Next: Choose your plan' }))
     expect(step(/Choose your cameras.*selected/)).toHaveAttribute('aria-expanded', 'false')
@@ -99,7 +103,7 @@ describe('accordion', () => {
 
 describe('saving', () => {
   it('restores quantities, chosen colours and the open step after a reload', async () => {
-    const first = render(<App />)
+    const first = render(<App catalog={catalog} />)
     const v4 = card('Wyze Cam v4')
     await user.click(v4.getByRole('radio', { name: 'Grey' }))
     await user.click(v4.getByRole('button', { name: 'Add one Wyze Cam v4, Grey' }))
@@ -108,7 +112,7 @@ describe('saving', () => {
     await user.click(screen.getByRole('button', { name: 'Save my system for later' }))
     first.unmount()
 
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(total()).toBe(savedTotal)
     expect(step(/Choose your sensors/)).toHaveAttribute('aria-expanded', 'true')
     expect(qty(review(), 'Wyze Cam v4, Grey')).toBe('1')
@@ -117,10 +121,10 @@ describe('saving', () => {
   })
 
   it('does not keep changes that were never saved', async () => {
-    const first = render(<App />)
+    const first = render(<App catalog={catalog} />)
     await user.click(card('Wyze Duo Cam Doorbell').getByRole('button', { name: /Add one/ }))
     first.unmount()
-    render(<App />)
+    render(<App catalog={catalog} />)
     expect(total()).toContain('$187.89')
   })
 
@@ -128,7 +132,7 @@ describe('saving', () => {
     'falls back to the default system when storage holds %s',
     (value) => {
       localStorage.setItem(STORAGE_KEY, value)
-      render(<App />)
+      render(<App catalog={catalog} />)
       expect(total()).toContain('$187.89')
     },
   )
