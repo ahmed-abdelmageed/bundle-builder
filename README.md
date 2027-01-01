@@ -1,5 +1,7 @@
 # Bundle Builder
 
+**Live demo:** https://bundle-builder-umber-eta.vercel.app
+
 A four-step bundle builder based on the [Figma design](https://www.figma.com/design/JYf61etQVqeseX7oY5alGz/Frontend-Test-Figma?node-id=68-8088).
 
 Built with React, TypeScript and Vite. The product catalog is served by a small Laravel API.
