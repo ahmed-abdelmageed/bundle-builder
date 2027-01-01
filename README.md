@@ -1,91 +1,105 @@
 # Bundle Builder
 
-A four-step security system builder with a live review panel, built from the
-[Figma design](https://www.figma.com/design/JYf61etQVqeseX7oY5alGz/Frontend-Test-Figma?node-id=68-8088)
-in React, TypeScript and Vite. A small Laravel API serves the catalog.
+A four-step bundle builder based on the [Figma design](https://www.figma.com/design/JYf61etQVqeseX7oY5alGz/Frontend-Test-Figma?node-id=68-8088).
 
-## Run it
+Built with React, TypeScript and Vite. The product catalog is served by a small Laravel API.
 
-Needs Node 22.12 or newer. The API also needs PHP 8.3 or newer and Composer.
+## Getting Started
 
-**Frontend and API together**
+Requirements:
+- Node.js 22.12+
+- PHP 8.3+
+- Composer (for the API)
+
+### Run frontend and API
 
 ```sh
 npm install
 composer install --working-dir=backend
-npm run dev:full   # app on http://localhost:5173, API on http://localhost:8001
+npm run dev:full
 ```
 
-**Frontend only, without PHP**
+Frontend: http://localhost:5173  
+API: http://localhost:8001
+
+### Run frontend only
 
 ```sh
 npm install
 npm run dev
 ```
 
-The app then uses its own copy of the same JSON. Vite logs a proxy error for `/api/bundle`, which is
-expected. The API needs no database and no `.env` file.
+In this mode, the frontend uses the local JSON catalog instead of the API. Vite may show a proxy error for `/api/bundle`, which is expected when the API is not running.
 
-**Checks**
+The API doesn't need a database or an `.env` file.
+
+## Scripts
 
 ```sh
-npm test         # frontend unit and interaction tests
+npm test
 npm run lint
-npm run build    # type-check and production build in dist/
-npm run preview  # serve the build
+npm run build
+npm run preview
 composer test --working-dir=backend
 ```
 
-## How it fits together
+## Project Structure
 
-| Path | What it holds |
-| --- | --- |
-| `src/data/bundle.json` | Steps, products, prices (in cents), shipping, financing and the starting selections |
-| `src/lib/bundle.ts` | State reducer, pricing and everything derived from the selections |
-| `src/lib/api.ts` | Loads the catalog from the API, or from the local copy |
-| `src/lib/storage.ts` | Saving and restoring in `localStorage` |
-| `src/components/` | Accordion step, product card, color chips, stepper, review panel |
-| `backend/` | Laravel API with one endpoint, `GET /api/bundle` |
+| Path | Description |
+|---|---|
+| `src/data/bundle.json` | Product catalog, steps, prices, shipping, financing and initial selections |
+| `src/lib/bundle.ts` | Pricing calculations and derived bundle data |
+| `src/lib/reducer.ts` | Bundle state updates and quantity limits |
+| `src/lib/api.ts` | Catalog loading from the API or local JSON |
+| `src/lib/storage.ts` | Saving and restoring selections from localStorage |
+| `src/components/builder/` | Builder steps, product cards and color options |
+| `src/components/review/` | Review panel, totals, checkout dialog and save link |
+| `src/components/shared/` | Shared price, quantity and icon components |
+| `src/styles/` | Design tokens and component styles |
+| `backend/` | Laravel API with a single `GET /api/bundle` endpoint |
 
-The state is one map of quantities keyed by `product:variant`, plus the chosen colors and the open
-step. Cards, review lines, counters and totals are all calculated from that map, so they cannot
-drift apart.
+## Implementation Notes
 
-**Saving** happens only when the shopper clicks the link. It stores quantities, chosen colors and
-the open step. On load the saved data is checked against the catalog, so a corrupt entry or a
-removed product falls back safely.
+- **State:** The builder keeps product quantities in a map using `product:variant` keys, along with selected colors and the current step. The review panel, counters and totals are derived from this state.
 
-## Decisions
+- **Saving selections:** Data is saved to localStorage only when the user clicks the save link. On load, saved selections are checked against the current catalog to handle invalid data or products that are no longer available.
 
-- **One catalog file.** Laravel serves `src/data/bundle.json`, the same file the frontend falls back to,
-  so the two cannot disagree. Edit it and reload to see the change. `BUNDLE_PATH` points the API at
-  another file, and `API_URL` points Vite at another API.
-- **A thin API.** It only reads the catalog, so I removed the parts of Laravel it does not use, such as
-  the database, views and mail. Saving stays in `localStorage`, as the brief suggests.
-- **Cam Pan v3 price.** The design shows $34.98 on the card but $47.98 for two in the review, and
-  $187.89 only adds up with the second figure. I modelled it as volume pricing: from two units, in
-  any mix of colors, each costs $23.99 (was $28.99). It lives in `volumePricing` in the JSON, so it
-  is easy to remove if the design has a typo.
-- **Desktop reference.** I matched Frame 1735. The designer's comment calls Frame 1736 a suggested
-  tablet layout, so I used its split review panel as a guide between 700 and 1243px.
-- **Phone.** The mobile frame shows every step collapsed. I kept step 1 open, as the brief asks.
-- **Font.** The design uses Gilroy, which is commercial, so it is not in this repo. Urbanist stands
-  in, scaled to match Gilroy's text widths. An installed copy of Gilroy is used automatically.
-- **Minus button at 1.** The design mutes it on the card when one unit is selected. I kept that look,
-  but it still works, so the shopper can remove the last unit.
-- **Colors in the review.** A line names its color only when it is not the default or when several
-  colors of the product are selected. The starting state therefore matches the design.
-- **Steps 2 to 4.** The design does not show them open. They reuse the product card with the items
-  already in the review panel, and I wrote their short descriptions.
-- **Sense Hub.** It is marked as required, so its quantity is locked at one.
-- **Totals.** As in the design, the total includes the first month of the plan, and the savings
-  leave out the free shipping.
-- **Financing.** The design gives only "$19.19/mo". Ten months at 4.6% APR reproduces it, and both
-  numbers are assumptions stored in the JSON.
+- **Catalog:** Both the frontend and Laravel API use the same JSON file. This keeps the catalog consistent and makes it easy to update products and prices. `BUNDLE_PATH` can be used to point the API to another file, while `API_URL` configures the Vite proxy.
 
-## Not finished
+- **Laravel API:** The API only serves the catalog, so there's no database or other Laravel services involved. Bundle saving is handled by the frontend.
 
-- "Learn More" links go to the Wyze home page, because the design has no product URLs.
-- Cam v4 and Cam Pan v3 keep the white photo on the card for other colors. The design has only
-  small swatches for those.
-- Checkout opens a short confirmation and goes no further.
+- **Cam Pan v3 pricing:** The Figma design shows $34.98 on the product card, but $47.98 for two units in the review. The total of $187.89 also matches the second price. I used volume pricing: when buying two or more, each unit costs $23.99 instead of $34.98. This is configured in the JSON and can be changed if the design values are incorrect.
+
+- **Responsive layout:** Frame 1735 was used as the desktop reference. Frame 1736 is described as a suggested tablet layout, so its split review panel was used as a reference between 700px and 1243px.
+
+- **Mobile layout:** The mobile design has all steps collapsed. The first step is kept open to make the builder easier to use.
+
+- **Font:** The design uses Gilroy, a commercial font. Only its Light weight is used here, from the free version, with a CSS stroke standing in for the heavier weights. It ships as a web font with its license in `src/assets/fonts`, and Urbanist is the fallback.
+
+- **Quantity controls:** The minus button is visually disabled at one unit to match the design, but it still allows removing the last item.
+
+- **Review colors:** Colors are shown in the review only when they're different from the default or when multiple colors of the same product are selected.
+
+- **Steps 2–4:** The design doesn't show these steps expanded, so they use the same product card layout with short descriptions added for the items already in the review.
+
+- **Accessibility:** Quantity controls use `aria-disabled` at their limits. When a review line is removed, focus moves to the review panel title.
+
+- **Loading and errors:** A loading message appears when the catalog takes time to load. An error boundary provides a reload option if something goes wrong.
+
+- **Sense Hub:** Its quantity is fixed at one because it's required by the design.
+
+- **Plan line:** The review shows the plan without a quantity control, as in the design. It can be changed from its card in step 2.
+
+- **Last step:** There's no Next button on step 4 because there's no step after it.
+
+- **Empty system:** The plan and the free hub are no use without a device. When nothing else is selected, savings and financing are hidden and Checkout is disabled.
+
+- **Totals:** The total includes the first month of the plan. Savings don't include free shipping.
+
+- **Financing:** The design only shows `$19.19/mo`. I used 10 months at 4.6% APR to match that amount. Both values are configurable in the JSON.
+
+## Known Limitations
+
+- The "Learn More" links point to the Wyze homepage since no product URLs are provided in the design.
+- Cam v4 and Cam Pan v3 keep the white product image across color options because the design only provides small color swatches.
+- Checkout currently shows a confirmation dialog and doesn't continue to a payment flow.

@@ -66,7 +66,10 @@ describe('quantities', () => {
   it('keeps card, review, counter and total in sync both ways', async () => {
     render(<App catalog={catalog} />)
     const doorbell = card('Wyze Duo Cam Doorbell')
-    expect(doorbell.getByRole('button', { name: /Remove one/ })).toBeDisabled()
+    expect(doorbell.getByRole('button', { name: /Remove one/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
 
     await user.click(doorbell.getByRole('button', { name: /Add one/ }))
     expect(total()).toContain('$257.87')
@@ -84,6 +87,44 @@ describe('quantities', () => {
     await user.click(v4.getByRole('button', { name: 'Remove one Wyze Cam v4, White' }))
     expect(qty(v4, 'Wyze Cam v4, White')).toBe('0')
     expect(step(/Choose your cameras/)).toHaveTextContent('1 selected')
+  })
+})
+
+describe('empty system', () => {
+  it.each([
+    ['only the hub', { 'sense-hub': 1 }, '$0.00'],
+    ['the hub and the plan', { 'sense-hub': 1, 'cam-unlimited': 1 }, '$9.99'],
+  ])('blocks checkout with %s until a product is added', async (_case, quantities, expected) => {
+    render(<App catalog={{ ...catalog, initialState: { ...catalog.initialState, quantities } }} />)
+    const checkout = screen.getByRole('button', { name: 'Checkout' })
+    expect(total()).toBe(expected)
+    expect(screen.queryByText(/You’re saving/)).toBeNull()
+    expect(screen.queryByText(/as low as/)).toBeNull()
+    expect(checkout).toBeDisabled()
+
+    await user.click(card('Wyze Cam v4').getByRole('button', { name: /Add one/ }))
+    expect(screen.getByText(/You’re saving/)).toBeInTheDocument()
+    expect(checkout).toBeEnabled()
+  })
+})
+
+describe('keyboard focus', () => {
+  it('stays on the card button that reaches zero, which then does nothing', async () => {
+    render(<App catalog={catalog} />)
+    const v4 = card('Wyze Cam v4')
+    const minus = v4.getByRole('button', { name: 'Remove one Wyze Cam v4, White' })
+    minus.focus()
+    await user.keyboard('{Enter}{Enter}')
+    expect(qty(v4, 'Wyze Cam v4, White')).toBe('0')
+    expect(minus).toHaveFocus()
+  })
+
+  it('moves to the review title when a line is removed there', async () => {
+    render(<App catalog={catalog} />)
+    review().getByRole('button', { name: 'Remove one Wyze Cam v4, White' }).focus()
+    await user.keyboard('{Enter}')
+    expect(review().queryByText('Wyze Cam v4')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Your security system' })).toHaveFocus()
   })
 })
 

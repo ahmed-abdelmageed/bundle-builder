@@ -8,12 +8,9 @@ use Illuminate\Support\Facades\File;
 
 class BundleController
 {
-    /**
-     * Return the catalog, or 304 when the client already has this version.
-     */
     public function __invoke(Request $request): JsonResponse
     {
-        // Sent as is: decoding to PHP arrays would turn an empty {} into [].
+        // Return the raw file, decoding would turn {} into [].
         $response = JsonResponse::fromJsonString(File::get(config('bundle.path')));
 
         $response->setEtag(md5($response->getContent()));

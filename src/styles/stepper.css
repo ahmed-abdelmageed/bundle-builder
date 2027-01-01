@@ -1,0 +1,82 @@
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.stepper--card {
+  gap: 10px;
+  justify-content: center;
+  width: 80px;
+}
+
+.stepper--review {
+  justify-content: space-between;
+  width: 72px;
+}
+
+.stepper__value {
+  min-width: 8px;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+}
+
+.stepper--card .stepper__value {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.stepper--review .stepper__value {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.stepper__button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+/* bigger touch area */
+.stepper__button::after {
+  position: absolute;
+  inset: -10px -8px;
+  content: '';
+}
+
+.stepper--card .stepper__button {
+  background: var(--gray-200);
+  color: var(--gray-700);
+}
+
+.stepper--review .stepper__button {
+  background: #fff;
+  color: var(--gray-text);
+}
+
+/* muted at 1 in Figma, but still clickable */
+.stepper--card[data-low] .stepper__button--minus,
+.stepper--card .stepper__button:is(:disabled, [aria-disabled='true']) {
+  border: 2px solid var(--gray-300);
+  background: #fff;
+  color: var(--gray-400);
+}
+
+.stepper[data-locked] .stepper__button {
+  border: 1px solid var(--gray-400);
+  background: #f1f1f2;
+  color: var(--gray-text);
+}
+
+.stepper .stepper__button:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #fff;
+}

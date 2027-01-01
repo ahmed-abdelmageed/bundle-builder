@@ -1,16 +1,14 @@
-import { assetUrl } from '../lib/format'
-import type { Product, Variant } from '../types'
+import { assetUrl } from '../../lib/format'
+import type { Product, Variant } from '../../types'
 
 interface Props {
   product: Product
   variants: Variant[]
   activeId?: string
-  /** The design leaves chips neutral until the product is in play. */
   highlight: boolean
   onSelect: (variantId: string) => void
 }
 
-/** Native radios, so arrow keys and screen readers work without extra code. */
 export function VariantSelector({ product, variants, activeId, highlight, onSelect }: Props) {
   return (
     <fieldset className="chips" data-highlight={highlight || undefined}>

@@ -1,0 +1,27 @@
+:root {
+  --purple: #4e2fd2;
+  --purple-border: rgb(78 47 210 / 70%);
+  --green: #0aa288;
+  --red: #d8392b;
+  --surface: #edf4ff;
+  --ink: #0b0d10;
+  --ink-soft: #1f1f1f;
+  --ink-muted: rgb(31 31 31 / 75%);
+  /* 0.5px in Figma */
+  --hairline: rgb(31 31 31 / 50%);
+  --label: #484848;
+  --gray-200: #f0f4f7;
+  --gray-300: #e6ebf0;
+  --gray-400: #ced6de;
+  --gray-500: #a8b2bd;
+  --gray-600: #6f7882;
+  --gray-700: #525963;
+  --gray-text: #575757;
+
+  font-family: Gilroy, 'Urbanist Fit', system-ui, sans-serif;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}

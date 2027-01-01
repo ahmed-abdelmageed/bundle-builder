@@ -1,13 +1,10 @@
 import type { BuilderState, Catalog } from '../types'
 import { clampQuantity, productLineIds } from './bundle'
+import { isRecord } from './guards'
 
 export const STORAGE_KEY = 'bundle-builder:saved-system'
 const VERSION = 1
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-/** Returns false when the browser refuses the write (private mode, full quota). */
 export function saveSystem(state: BuilderState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, state }))
@@ -17,10 +14,7 @@ export function saveSystem(state: BuilderState): boolean {
   }
 }
 
-/**
- * Reads the saved system and checks it against the current catalog, so a
- * corrupt entry or a discontinued product can never break the page.
- */
+// the catalog may have changed since the last save
 export function loadSystem(catalog: Catalog): BuilderState | null {
   let saved: unknown
   try {

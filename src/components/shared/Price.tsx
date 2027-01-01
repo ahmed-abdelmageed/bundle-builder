@@ -1,5 +1,5 @@
-import { formatMoney } from '../lib/format'
-import type { Cents } from '../types'
+import { formatMoney } from '../../lib/format'
+import type { Cents } from '../../types'
 
 interface Props {
   className: string

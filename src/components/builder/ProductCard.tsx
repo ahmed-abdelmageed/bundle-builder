@@ -1,9 +1,10 @@
 import type { Dispatch } from 'react'
-import { activeVariant, lineId, lineQuantity, productQuantity, type Action } from '../lib/bundle'
-import { assetUrl } from '../lib/format'
-import type { BuilderState, Product } from '../types'
-import { Price } from './Price'
-import { QuantityStepper } from './QuantityStepper'
+import { activeVariant, lineId, lineQuantity, productQuantity } from '../../lib/bundle'
+import { assetUrl } from '../../lib/format'
+import type { Action } from '../../lib/reducer'
+import type { BuilderState, Product } from '../../types'
+import { Price } from '../shared/Price'
+import { QuantityStepper } from '../shared/QuantityStepper'
 import { VariantSelector } from './VariantSelector'
 
 interface Props {
@@ -21,8 +22,8 @@ export function ProductCard({ product, state, currency, dispatch }: Props) {
 
   return (
     <article className="card" aria-label={product.name} data-selected={selected || undefined}>
-      <div className="card__media">
-        <img src={assetUrl(variant?.image ?? product.image)} alt="" />
+      <div className="card__media" data-compact={product.compactMedia}>
+        <img src={assetUrl(variant?.image ?? product.image)} alt="" loading="lazy" />
         {product.badge && <span className="badge">{product.badge}</span>}
       </div>
       <div className="card__body">
@@ -51,7 +52,7 @@ export function ProductCard({ product, state, currency, dispatch }: Props) {
             tone="card"
             quantity={lineQuantity(state, id)}
             onChange={(quantity) =>
-              dispatch({ type: 'setQuantity', product, lineId: id, quantity })
+              dispatch({ type: 'setQuantity', productId: product.id, lineId: id, quantity })
             }
           />
           <Price

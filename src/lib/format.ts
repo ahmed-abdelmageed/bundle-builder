@@ -11,5 +11,4 @@ export function formatMoney(cents: Cents, currency = 'USD') {
   return formatter.format(cents / 100)
 }
 
-/** Resolves a path from the JSON against wherever the app is hosted. */
 export const assetUrl = (path: string) => import.meta.env.BASE_URL + path

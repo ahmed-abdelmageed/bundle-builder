@@ -1,8 +1,9 @@
-import { useEffect, useRef, type Dispatch } from 'react'
-import { selectedCount, type Action } from '../lib/bundle'
-import { assetUrl } from '../lib/format'
-import type { BuilderState, Catalog, Step } from '../types'
-import { CaretIcon } from './Icons'
+import type { Dispatch, Ref } from 'react'
+import { selectedCount } from '../../lib/bundle'
+import { assetUrl } from '../../lib/format'
+import type { Action } from '../../lib/reducer'
+import type { BuilderState, Catalog, Step } from '../../types'
+import { CaretIcon } from '../shared/Icons'
 import { ProductCard } from './ProductCard'
 
 interface Props {
@@ -12,8 +13,7 @@ interface Props {
   state: BuilderState
   dispatch: Dispatch<Action>
   onNext: (stepId: string) => void
-  /** Set when "Next" opened this step, so focus and scroll follow the shopper. */
-  shouldFocus: boolean
+  toggleRef: Ref<HTMLButtonElement>
 }
 
 export function BuilderStep({
@@ -23,29 +23,21 @@ export function BuilderStep({
   state,
   dispatch,
   onNext,
-  shouldFocus,
+  toggleRef,
 }: Props) {
   const open = state.openStep === step.id
   const count = selectedCount(catalog, state, step.id)
   const next = catalog.steps[index + 1]
-  const headerRef = useRef<HTMLButtonElement>(null)
-  const sectionRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (!open || !shouldFocus) return
-    headerRef.current?.focus({ preventScroll: true })
-    sectionRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [open, shouldFocus])
 
   return (
-    <section ref={sectionRef} className="step" data-open={open || undefined}>
+    <section className="step" data-open={open || undefined}>
       <p className="eyebrow">
         Step {index + 1} of {catalog.steps.length}
       </p>
       <div className="step__content">
         <h2 className="step__heading">
           <button
-            ref={headerRef}
+            ref={toggleRef}
             type="button"
             className="step__toggle"
             aria-expanded={open}

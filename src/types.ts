@@ -1,13 +1,11 @@
-/** All money values are integer cents, so totals never pick up float errors. */
+// in cents
 export type Cents = number
 
 export interface Variant {
   id: string
   label: string
   swatch: string
-  /** Full-size card image. Falls back to the product image. */
   image?: string
-  /** Review-panel image. Falls back to the product image. */
   thumbnail?: string
 }
 
@@ -26,19 +24,19 @@ export interface Product extends UnitPrice {
   reviewGroup: string
   kind?: 'plan'
   name: string
-  /** Trailing part of the name shown in the brand colour. */
+  // part of the name shown in purple
   nameAccent?: string
   reviewNote?: string
   description: string
   learnMoreUrl: string
   image: string
+  thumbnailInset?: boolean
+  compactMedia?: boolean
   badge?: string
   priceSuffix?: string
-  /** Lower unit prices that apply once enough units, of any colour, are in the bundle. */
   volumePricing?: VolumeTier[]
   variants?: Variant[]
   maxQuantity?: number
-  /** Fixed quantity the shopper cannot change. */
   requiredQuantity?: number
 }
 
@@ -50,9 +48,8 @@ export interface Step {
 
 export interface BuilderState {
   openStep: string | null
-  /** Keyed by line id: "product" or "product:variant". */
+  // "product" or "product:variant"
   quantities: Record<string, number>
-  /** Colours the shopper picked explicitly, by product id. */
   activeVariants: Record<string, string>
 }
 

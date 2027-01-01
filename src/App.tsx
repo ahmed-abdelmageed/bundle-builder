@@ -1,21 +1,22 @@
-import { useReducer, useState } from 'react'
-import { BuilderStep } from './components/BuilderStep'
-import { ReviewPanel } from './components/ReviewPanel'
-import { reducer } from './lib/bundle'
+import { useMemo, useReducer, useRef } from 'react'
+import { flushSync } from 'react-dom'
+import { BuilderStep } from './components/builder/BuilderStep'
+import { ReviewPanel } from './components/review/ReviewPanel'
+import { createReducer } from './lib/reducer'
 import { loadSystem } from './lib/storage'
 import type { Catalog } from './types'
 
 export default function App({ catalog }: { catalog: Catalog }) {
-  const [state, dispatch] = useReducer(
-    reducer,
-    catalog,
-    (c) => loadSystem(c) ?? c.initialState,
-  )
-  const [focusStep, setFocusStep] = useState<string | null>(null)
+  const reducer = useMemo(() => createReducer(catalog), [catalog])
+  const [state, dispatch] = useReducer(reducer, catalog, (c) => loadSystem(c) ?? c.initialState)
+  const toggles = useRef(new Map<string, HTMLButtonElement | null>())
 
   const goToStep = (stepId: string) => {
-    setFocusStep(stepId)
-    dispatch({ type: 'openStep', stepId })
+    // open the step before scrolling to it
+    flushSync(() => dispatch({ type: 'openStep', stepId }))
+    const toggle = toggles.current.get(stepId)
+    toggle?.focus({ preventScroll: true })
+    toggle?.closest('section')?.scrollIntoView({ block: 'nearest' })
   }
 
   return (
@@ -31,7 +32,9 @@ export default function App({ catalog }: { catalog: Catalog }) {
             state={state}
             dispatch={dispatch}
             onNext={goToStep}
-            shouldFocus={focusStep === step.id}
+            toggleRef={(element) => {
+              toggles.current.set(step.id, element)
+            }}
           />
         ))}
       </div>

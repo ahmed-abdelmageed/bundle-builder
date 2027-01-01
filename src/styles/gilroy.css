@@ -1,0 +1,41 @@
+@font-face {
+  font-family: Gilroy;
+  src: url('../assets/fonts/Gilroy-Light.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* only Light is used, so a stroke stands in for the heavier weights */
+* {
+  -webkit-text-stroke-width: 0.032em;
+}
+
+.card__price,
+.card__price *,
+.review__group h3,
+.save * {
+  -webkit-text-stroke-width: 0.012em;
+}
+
+.step__title,
+.next-button,
+.card__title,
+.badge,
+.review__header h2,
+.stepper--review .stepper__value,
+.line__price .price__active,
+.savings,
+.returns h3,
+.dialog h2,
+.page-status h1 {
+  -webkit-text-stroke-width: 0.045em;
+}
+
+.page-title,
+.plan-name,
+.plan-name *,
+.total__row strong,
+.checkout,
+.dialog strong {
+  -webkit-text-stroke-width: 0.061em;
+}

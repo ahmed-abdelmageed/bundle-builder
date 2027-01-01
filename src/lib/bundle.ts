@@ -5,7 +5,6 @@ export const DEFAULT_MAX_QUANTITY = 99
 export const lineId = (productId: string, variantId?: string) =>
   variantId ? `${productId}:${variantId}` : productId
 
-/** Every line a product can occupy: one per variant, or a single one without variants. */
 export const productLineIds = (product: Product) =>
   product.variants?.map((v) => lineId(product.id, v.id)) ?? [product.id]
 
@@ -24,7 +23,7 @@ export const clampQuantity = (product: Product, quantity: number) =>
 export const selectedCount = (catalog: Catalog, state: BuilderState, stepId: string) =>
   catalog.products.filter((p) => p.step === stepId && productQuantity(state, p) > 0).length
 
-/** The best volume tier reached, counting every colour of the product together. */
+// all colors count toward the volume price
 export function unitPriceAt(product: Product, totalQuantity: number): UnitPrice {
   const tier = (product.volumePricing ?? [])
     .filter((t) => totalQuantity >= t.minQuantity)
@@ -36,7 +35,6 @@ export interface ReviewLine {
   id: string
   product: Product
   variant?: Variant
-  /** Colour to print next to the name, when the name alone would be ambiguous. */
   variantLabel?: string
   quantity: number
   price: Cents
@@ -67,42 +65,18 @@ export function reviewLines(catalog: Catalog, state: BuilderState): ReviewLine[]
   })
 }
 
+// the plan and the required hub are no use on their own
+export const hasDevice = (lines: ReviewLine[]) =>
+  lines.some(({ product }) => product.kind !== 'plan' && product.requiredQuantity === undefined)
+
 export function totals(lines: ReviewLine[]) {
   const total = lines.reduce((sum, l) => sum + l.price, 0)
   const compareAt = lines.reduce((sum, l) => sum + (l.compareAtPrice ?? l.price), 0)
   return { total, compareAt, savings: compareAt - total }
 }
 
-/** Standard amortised monthly payment. */
+// loan payment formula
 export function monthlyPayment(total: Cents, { months, aprPercent }: Catalog['financing']): Cents {
   const rate = aprPercent / 100 / 12
   return Math.round(rate === 0 ? total / months : (total * rate) / (1 - (1 + rate) ** -months))
-}
-
-export type Action =
-  | { type: 'toggleStep'; stepId: string }
-  | { type: 'openStep'; stepId: string }
-  | { type: 'selectVariant'; productId: string; variantId: string }
-  | { type: 'setQuantity'; product: Product; lineId: string; quantity: number }
-
-export function reducer(state: BuilderState, action: Action): BuilderState {
-  switch (action.type) {
-    case 'toggleStep':
-      return { ...state, openStep: state.openStep === action.stepId ? null : action.stepId }
-    case 'openStep':
-      return { ...state, openStep: action.stepId }
-    case 'selectVariant':
-      return {
-        ...state,
-        activeVariants: { ...state.activeVariants, [action.productId]: action.variantId },
-      }
-    case 'setQuantity':
-      return {
-        ...state,
-        quantities: {
-          ...state.quantities,
-          [action.lineId]: clampQuantity(action.product, action.quantity),
-        },
-      }
-  }
 }

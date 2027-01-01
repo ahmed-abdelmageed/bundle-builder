@@ -1,17 +1,23 @@
 import type { Catalog } from '../types'
+import { isRecord } from './guards'
 
 const TIMEOUT_MS = 3000
 
-/**
- * Loads the catalog from the API. If the API is not running, the copy of the
- * same JSON that ships with the app is used, so the page always works.
- */
+const isCatalog = (value: unknown): value is Catalog =>
+  isRecord(value) &&
+  [value.steps, value.reviewGroups, value.products].every(Array.isArray) &&
+  [value.shipping, value.financing].every(isRecord) &&
+  isRecord(value.initialState) &&
+  isRecord(value.initialState.quantities) &&
+  isRecord(value.initialState.activeVariants)
+
+// falls back to the local JSON if the API is down
 export async function loadCatalog(): Promise<Catalog> {
   try {
     const response = await fetch('/api/bundle', { signal: AbortSignal.timeout(TIMEOUT_MS) })
     if (!response.ok) throw new Error(`API answered ${response.status}`)
-    const catalog = (await response.json()) as Catalog
-    if (!Array.isArray(catalog?.products)) throw new Error('API answered without a catalog')
+    const catalog: unknown = await response.json()
+    if (!isCatalog(catalog)) throw new Error('API answered without a catalog')
     return catalog
   } catch (error) {
     console.warn('Using the local catalog:', error)

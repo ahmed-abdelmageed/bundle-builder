@@ -1,4 +1,3 @@
-/** Small glyphs that change colour with state. Paths are the ones exported from Figma. */
 export const MinusIcon = () => (
   <svg width="8" height="8" viewBox="1166 229.9 8 8" aria-hidden="true">
     <path
