@@ -144,6 +144,7 @@
       "id": "microsd-256",
       "step": "protection",
       "reviewGroup": "accessories",
+      "kind": "accessory",
       "name": "Wyze MicroSD Card (256GB)",
       "description": "Keep recordings on the camera itself.",
       "learnMoreUrl": "https://www.wyze.com/",

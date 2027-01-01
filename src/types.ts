@@ -22,7 +22,7 @@ export interface Product extends UnitPrice {
   id: string
   step: string
   reviewGroup: string
-  kind?: 'plan'
+  kind?: 'plan' | 'accessory'
   name: string
   // part of the name shown in purple
   nameAccent?: string

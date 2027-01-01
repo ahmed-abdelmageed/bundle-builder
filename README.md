@@ -7,8 +7,8 @@ Built with React, TypeScript and Vite. The product catalog is served by a small 
 ## Getting Started
 
 Requirements:
-- Node.js 22.12+
-- PHP 8.3+
+- Node.js 22.22.2+ or 24.15+
+- PHP 8.4.1+
 - Composer (for the API)
 
 ### Run frontend and API
@@ -32,6 +32,10 @@ npm run dev
 In this mode, the frontend uses the local JSON catalog instead of the API. Vite may show a proxy error for `/api/bundle`, which is expected when the API is not running.
 
 The API doesn't need a database or an `.env` file.
+
+## Deployment
+
+`vercel.json` deploys both parts as one Vercel project: Vite serves the frontend, and `/api` goes to the Laravel API in a container built from `backend/Dockerfile`. Import the repo in Vercel, no environment variables are needed.
 
 ## Scripts
 
@@ -92,7 +96,7 @@ composer test --working-dir=backend
 
 - **Last step:** There's no Next button on step 4 because there's no step after it.
 
-- **Empty system:** The plan and the free hub are no use without a device. When nothing else is selected, savings and financing are hidden and Checkout is disabled.
+- **Empty system:** The plan, the memory card and the free hub are no use without a camera or sensor. When neither is selected, savings and financing are hidden and Checkout is disabled.
 
 - **Totals:** The total includes the first month of the plan. Savings don't include free shipping.
 

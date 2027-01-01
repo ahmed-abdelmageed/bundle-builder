@@ -1,7 +1,8 @@
 import type { Catalog } from '../types'
 import { isRecord } from './guards'
 
-const TIMEOUT_MS = 3000
+// leaves room for the API container to wake up
+const TIMEOUT_MS = 8000
 
 const isCatalog = (value: unknown): value is Catalog =>
   isRecord(value) &&

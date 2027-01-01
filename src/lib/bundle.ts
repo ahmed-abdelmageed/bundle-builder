@@ -65,9 +65,9 @@ export function reviewLines(catalog: Catalog, state: BuilderState): ReviewLine[]
   })
 }
 
-// the plan and the required hub are no use on their own
+// plans, accessories and the required hub are no use on their own
 export const hasDevice = (lines: ReviewLine[]) =>
-  lines.some(({ product }) => product.kind !== 'plan' && product.requiredQuantity === undefined)
+  lines.some(({ product }) => product.kind === undefined && product.requiredQuantity === undefined)
 
 export function totals(lines: ReviewLine[]) {
   const total = lines.reduce((sum, l) => sum + l.price, 0)

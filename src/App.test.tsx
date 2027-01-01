@@ -94,7 +94,8 @@ describe('empty system', () => {
   it.each([
     ['only the hub', { 'sense-hub': 1 }, '$0.00'],
     ['the hub and the plan', { 'sense-hub': 1, 'cam-unlimited': 1 }, '$9.99'],
-  ])('blocks checkout with %s until a product is added', async (_case, quantities, expected) => {
+    ['the hub and a memory card', { 'sense-hub': 1, 'microsd-256': 1 }, '$20.98'],
+  ])('blocks checkout with %s until a device is added', async (_case, quantities, expected) => {
     render(<App catalog={{ ...catalog, initialState: { ...catalog.initialState, quantities } }} />)
     const checkout = screen.getByRole('button', { name: 'Checkout' })
     expect(total()).toBe(expected)

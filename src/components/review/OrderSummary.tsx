@@ -53,7 +53,9 @@ export function OrderSummary({ catalog, lines, state }: Props) {
             Congrats! You’re saving {formatMoney(savings, currency)} on your security bundle!
           </p>
         )}
-        {!canCheckout && <p className="review__hint">Add a product to your system to check out.</p>}
+        {!canCheckout && (
+          <p className="review__hint">Add a camera or sensor to your system to check out.</p>
+        )}
         <button
           type="button"
           className="checkout"

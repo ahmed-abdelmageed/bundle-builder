@@ -5,7 +5,7 @@
     "description": "Serves the bundle builder catalog.",
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4.1",
         "laravel/framework": "^13.17"
     },
     "require-dev": {
